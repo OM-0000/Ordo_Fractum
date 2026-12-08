@@ -556,6 +556,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: MocapEnemy - Master
       objectReference: {fileID: 0}
+    - target: {fileID: 4023741029571530838, guid: 1b412b87b4347e94db7801574a7cbc13, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4023741029571530838, guid: 1b412b87b4347e94db7801574a7cbc13, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4452894760529186067, guid: 1b412b87b4347e94db7801574a7cbc13, type: 3}
       propertyPath: mainCamera
       value: 
