@@ -48,6 +48,7 @@ public class EnemyWeaponHitbox : WeaponHitbox
             if (timeSinceBlock <= playerCombat.deflectWindow)
             {
                 Debug.Log("[Defense] Result = DEFLECT");
+                CombatDebugOverlay.Record("DEFLECT", context.AttackerRoot, timeSinceBlock);
                 playerCombat.TriggerDeflectFeedback(context);
                 if (context.AttackerRoot != null)
                 {
@@ -64,6 +65,7 @@ public class EnemyWeaponHitbox : WeaponHitbox
                 return;
             }
             Debug.Log("[Defense] Result = Block");
+            CombatDebugOverlay.Record("BLOCK", context.AttackerRoot, timeSinceBlock);
             playerCombat.TriggerBlockFeedback(context);
             return;
         }
@@ -74,6 +76,7 @@ public class EnemyWeaponHitbox : WeaponHitbox
             return;
         }
         Debug.Log("[Defense] Result = HIT");
+        CombatDebugOverlay.Record("HIT", context.AttackerRoot);
 
         HealingAnimation healing = playerCombat.GetComponentInParent<HealingAnimation>();
 
