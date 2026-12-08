@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using Unity.Behavior;
 using UnityEngine.AI;
@@ -31,7 +32,6 @@ public class EnemyStateManager : MonoBehaviour
     public EnemyExecutedState ExecutedState { get; private set; }
     public EnemyAttackingState AttackingState { get; private set; }
 
-
     public void Awake()
     {
         if (combat == null)
@@ -44,12 +44,12 @@ public class EnemyStateManager : MonoBehaviour
             posture = GetComponent<EnemyPosture>();
         }
 
-        if(behaviorAgent == null)
+        if (behaviorAgent == null)
         {
             behaviorAgent = GetComponent<BehaviorGraphAgent>();
         }
 
-        if(navAgent == null)
+        if (navAgent == null)
         {
             navAgent = GetComponent<NavMeshAgent>();
         }
@@ -72,39 +72,61 @@ public class EnemyStateManager : MonoBehaviour
         CurrentState?.UpdateState(this);
 
         if (combat == null) return;
-        
+
         if (CurrentState == NeutralState && combat.IsAttacking)
         {
             SwitchState(AttackingState);
         }
     }
 
-    public bool SwitchState(EnemyBaseState newState, bool force = false)
+    public bool SwitchState(
+        EnemyBaseState newState,
+        bool force = false)
     {
-        if (CurrentState == DeathState) return false; // death has utmost prio!
+        if (CurrentState == DeathState) return false;
 
         if (newState == null || newState == CurrentState)
         {
-            Debug.LogWarning($"EnemyStateManager cannot switch {name} to a null or own state.", this);
+            Debug.LogWarning(
+                $"EnemyStateManager cannot switch {name} " +
+                "to a null or own state.",
+                this
+            );
 
             return false;
         }
 
-        if (!force && ((CurrentState == AttackingState && newState == BlockState) || (CurrentState == BlockState && newState == AttackingState)))
+        if (!force &&
+            ((CurrentState == AttackingState &&
+              newState == BlockState) ||
+             (CurrentState == BlockState &&
+              newState == AttackingState)))
         {
             return false;
         }
 
+        if (!force &&
+            CurrentState != null &&
+            newState.PriorityLevel < CurrentState.PriorityLevel)
+        {
+            return false;
+        }
 
-        if (!force && CurrentState != null && newState.PriorityLevel < CurrentState.PriorityLevel) return false;
-
-        string previousState = CurrentState != null ? CurrentState.GetType().Name : "None";
+        string previousState = CurrentState != null
+            ? CurrentState.GetType().Name
+            : "None";
 
         CurrentState?.ExitState(this);
         CurrentState = newState;
-        Debug.Log($"{name}: {previousState} -> {CurrentState.GetType().Name}");
+
+        Debug.Log(
+            $"{name}: {previousState} -> " +
+            $"{CurrentState.GetType().Name}"
+        );
+
         CurrentState.EnterState(this);
         RefreshAI();
+
         return true;
     }
 
@@ -125,7 +147,7 @@ public class EnemyStateManager : MonoBehaviour
 
     public bool RequestExecution()
     {
-        if(CurrentState != StunnedState) return false;
+        if (CurrentState != StunnedState) return false;
 
         return SwitchState(ExecutedState);
     }
@@ -134,7 +156,8 @@ public class EnemyStateManager : MonoBehaviour
     {
         if (!enabled)
         {
-            if (behaviorAgent != null) behaviorAgent.enabled = false;
+            if (behaviorAgent != null)
+                behaviorAgent.enabled = false;
 
             if (navAgent != null && navAgent.isOnNavMesh)
             {
@@ -142,7 +165,6 @@ public class EnemyStateManager : MonoBehaviour
                 navAgent.ResetPath();
             }
         }
-
         else
         {
             if (navAgent != null && navAgent.isOnNavMesh)
@@ -155,5 +177,77 @@ public class EnemyStateManager : MonoBehaviour
                 behaviorAgent.enabled = true;
             }
         }
+    }
+
+    // ==========================================
+    // CONTROLLED POSTURE DEMONSTRATION
+    // ==========================================
+
+    [ContextMenu("Debug Start Blocking")]
+    private void DebugStartBlocking()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.LogWarning(
+                "[Demo] Enter Play Mode first."
+            );
+
+            return;
+        }
+
+        if (CurrentState != NeutralState ||
+            Combat == null ||
+            !Combat.CanBlock)
+        {
+            Debug.LogWarning(
+                "[Demo] Enemy cannot block right now. " +
+                "Wait until the enemy is neutral."
+            );
+
+            return;
+        }
+
+        SetAIEnabled(false);
+
+        if (SwitchState(BlockState) && Combat.IsBlocking)
+        {
+            SetAIEnabled(false);
+
+            Debug.Log(
+                "[Demo] Manual blocking activated.",
+                this
+            );
+        }
+        else
+        {
+            if (CurrentState == BlockState)
+            {
+                SwitchState(NeutralState, true);
+            }
+
+            RefreshAI();
+
+            Debug.LogWarning(
+                "[Demo] Failed to activate blocking."
+            );
+        }
+    }
+
+    [ContextMenu("Debug Stop Blocking")]
+    private void DebugStopBlocking()
+    {
+        if (!Application.isPlaying) return;
+
+        if (CurrentState == BlockState)
+        {
+            SwitchState(NeutralState, true);
+
+            Debug.Log(
+                "[Demo] Manual blocking ended.",
+                this
+            );
+        }
+
+        RefreshAI();
     }
 }
